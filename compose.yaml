@@ -1,0 +1,90 @@
+name: benkyoukai-dev
+
+services:
+  backend:
+    build:
+      context: .
+      target: backend
+      args: &build_proxy
+        HTTP_PROXY: ${BENKYOUKAI_BUILD_PROXY-http://host.docker.internal:7897}
+        HTTPS_PROXY: ${BENKYOUKAI_BUILD_PROXY-http://host.docker.internal:7897}
+    restart: unless-stopped
+    environment:
+      BENKYOUKAI_HOST: 0.0.0.0
+      BENKYOUKAI_PORT: "7777"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-benkyoukai_dev}
+      REDIS_ADDRESS: redis:6379
+    volumes:
+      - ./Benkyoukai_Golang/config/config.local.yaml:/app/config/config.local.yaml:ro
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:7777/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+      args: *build_proxy
+    restart: unless-stopped
+    depends_on:
+      backend: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${BENKYOUKAI_WEB_PORT:-5173}:80"
+    volumes:
+      - ./kaiwa:/media/audio:ro
+      - ./uploads:/media/img:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_DATABASE: benkyoukai
+      MYSQL_USER: benkyoukai
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-benkyoukai_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-benkyoukai_root_dev}
+      MYSQL_ROOT_HOST: localhost
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./SQL/benkyoukai.sql:/docker-entrypoint-initdb.d/01-benkyoukai.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql_data:
+  redis_data:

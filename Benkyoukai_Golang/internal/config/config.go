@@ -92,6 +92,9 @@ func readYAML(path string, cfg *Config) error {
 
 func (c *Config) applyEnv() error {
 	for key, field := range map[string]*string{
+		"BENKYOUKAI_HOST":               &c.System.Host,
+		"MYSQL_HOST":                    &c.MySQL.Host,
+		"REDIS_ADDRESS":                 &c.Redis.Address,
 		"MYSQL_PASSWORD":                &c.MySQL.Password,
 		"REDIS_PASSWORD":                &c.Redis.Password,
 		"BENKYOUKAI_JWT_ACCESS_SECRET":  &c.JWT.AccessTokenSecret,

@@ -1,13 +1,13 @@
 # Benkyoukai Go 开发环境
 
-当前 Docker Compose 仅运行 MySQL 8.4 和 Redis 7，不构建或运行 Go 后端。
+完整 Docker 部署入口是仓库根目录的 `start.cmd` 和 `stop.cmd`。单独开发 Go 时可以只启动 MySQL 和 Redis。
 
 ## 启动依赖服务
 
-在 `Benkyoukai_Golang`（包含 `go.mod` 和 `compose.yaml`）目录运行：
+从 `Benkyoukai_Golang` 目录运行：
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --wait mysql redis
 docker compose ps
 ```
 
@@ -43,8 +43,8 @@ go run ./cmd/genmodel
 ## 停止或恢复服务
 
 ```powershell
-docker compose stop
-docker compose up -d --wait
+docker compose stop mysql redis
+docker compose up -d --wait mysql redis
 ```
 
 `docker compose down` 会移除容器和网络，但保留数据卷。不要在需要保留数据库时使用 `docker compose down -v`。
@@ -62,11 +62,17 @@ docker compose up -d --wait
 | `pkg/response` | 原 Java API 兼容的 `code`、`msg`、`data` 响应 |
 | `internal/middleware` | JWT 访问令牌鉴权与获取 Claims |
 | `internal/router` | 公共、鉴权路由分组 |
+| `internal/initialize` | 配置、MySQL、Redis、JWT、路由的独立启动入口 |
+| `internal/server` | 进程内共享 Server 单例，持有 Config、DB、Redis、JWT、Router |
+
+启动时 `cmd/server/main.go` 获取 `server.Instance()`，按顺序调用 `initialize` 包中各自独立的初始化函数，并将结果保存到单例上。初始化函数内部记录错误并立即停止失败的启动，无需在 `main` 中逐项检查 `error`。所有服务初始化成功后才监听 HTTP，正常返回时统一关闭共享客户端。
+
+后续业务代码可共享 `server.Instance().DB`、`server.Instance().Redis` 等对象，无需重新建立连接，或在初始化 handler/service 时传入这些对象。请勿在启动初始化前访问尚未赋值的字段。
 
 先启动 Docker 依赖，再从 Go 模块根目录本地运行（不会将 Go 服务部署到 Docker）：
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --wait mysql redis
 go run ./cmd/server
 ```
 

@@ -1,6 +1,7 @@
 package jwt
 
 import (
+	role "benkyou_go/internal/const"
 	"errors"
 	"strings"
 	"testing"
@@ -23,7 +24,7 @@ func testManager(t *testing.T) *Manager {
 
 func TestAccessAndRefreshTokens(t *testing.T) {
 	m := testManager(t)
-	base := BaseClaims{UserID: 1<<40 + 3, RoleID: 2}
+	base := BaseClaims{UserID: 1<<40 + 3, RoleID: role.NormalID}
 	access, err := m.CreateAccessToken(base)
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +51,7 @@ func TestAccessAndRefreshTokens(t *testing.T) {
 
 func TestRejectInvalidAccessClaims(t *testing.T) {
 	m := testManager(t)
-	base := BaseClaims{UserID: 1, RoleID: 1}
+	base := BaseClaims{UserID: 1, RoleID: role.AdminID}
 	cases := []struct {
 		name   string
 		change func(*AccessClaims)

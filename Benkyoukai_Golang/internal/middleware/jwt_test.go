@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"benkyou_go/internal/const"
 	"benkyou_go/pkg/jwt"
 	"benkyou_go/pkg/response"
 	"github.com/gin-gonic/gin"
@@ -22,7 +23,7 @@ func TestJWTAuth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	access, err := manager.CreateAccessToken(jwt.BaseClaims{UserID: 42, RoleID: 2})
+	access, err := manager.CreateAccessToken(jwt.BaseClaims{UserID: 42, RoleID: role.NormalID})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +34,7 @@ func TestJWTAuth(t *testing.T) {
 	engine := gin.New()
 	engine.GET("/private", JWTAuth(manager), func(c *gin.Context) {
 		claims, ok := GetClaims(c)
-		if !ok || claims.UserID != 42 || claims.RoleID != 2 {
+		if !ok || claims.UserID != 42 || claims.RoleID != role.NormalID {
 			t.Error("middleware did not store valid claims")
 		}
 		response.OK(c)

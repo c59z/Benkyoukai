@@ -1,8 +1,12 @@
 package router
 
 import (
+	"net/http"
+
+	"benkyou_go/internal/handler"
 	"benkyou_go/internal/middleware"
 	"benkyou_go/pkg/jwt"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -20,10 +24,11 @@ func New(mode string, tokens *jwt.Manager) (*Router, error) {
 		return nil, err
 	}
 	public := engine.Group("")
+	public.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
 	protected := engine.Group("", middleware.JWTAuth(tokens))
-	// Keep the existing demo route unchanged; no business API is registered yet.
-	public.GET("/hello", func(c *gin.Context) {
-		c.JSON(200, gin.H{"message": "Hello Benkyoukai"})
-	})
-	return &Router{Engine: engine, Public: public, Protected: protected}, nil
+
+	r := &Router{Engine: engine, Public: public, Protected: protected}
+	r.registerUserRoutes(&handler.UserApi{})
+
+	return r, nil
 }

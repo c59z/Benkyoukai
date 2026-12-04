@@ -116,7 +116,7 @@ export default {
       this.isShowPlayer = true
       this.isPlay = true
       this.playedAudio = playedAudio
-      this.playedAudio.path ="http://localhost:7777/audio"+playedAudio.path
+      this.playedAudio.path = (import.meta.env.VITE_AUDIO_BASE || "http://localhost:7777/audio") + playedAudio.path
       this.playedAudio.subtitlePath = this.playedAudio.path.replace(".mp3",'.lrc')
 
       // 加载音频并播放
