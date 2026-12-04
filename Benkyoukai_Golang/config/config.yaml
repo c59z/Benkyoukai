@@ -1,0 +1,31 @@
+system:
+  host: 127.0.0.1
+  port: 8080
+  env: debug
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  db_name: benkyoukai
+  username: benkyoukai
+  password: benkyoukai_dev # local Docker development only
+  charset: utf8mb4
+  location: Asia/Shanghai
+  max_idle_conns: 10
+  max_open_conns: 100
+  conn_max_lifetime: 30m
+  log_mode: warn
+
+redis:
+  address: 127.0.0.1:6379
+  password: ""
+  db: 0
+
+jwt:
+  # Supply real, independent secrets via config.local.yaml or environment variables.
+  access_token_secret: ""
+  refresh_token_secret: ""
+  access_token_expiry_time: 2h
+  refresh_token_expiry_time: 168h
+  issuer: benkyoukai
+  audience: benkyoukai
