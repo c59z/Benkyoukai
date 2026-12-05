@@ -136,12 +136,16 @@
           <div class="modal-body">
             <form>
               <div class="mb-3">
+                <label for="passwordOld" class="col-form-label">{{$t('userCenter_label_updatePasswordOld')}}:</label>
+                <input v-model="changePwd.passwordOld" type="password" class="form-control" id="passwordOld" autocomplete="current-password">
+              </div>
+              <div class="mb-3">
                 <label for="passwordNew" class="col-form-label">{{$t('userCenter_label_updatePasswordNew')}}:</label>
-                <input v-model="changePwd.password" type="password" class="form-control" id="recipient-name">
+                <input v-model="changePwd.password" type="password" class="form-control" id="passwordNew" autocomplete="new-password">
               </div>
               <div class="mb-3">
                 <label for="passwordCheck" class="col-form-label">{{$t('userCenter_label_updatePasswordConfirm')}}:</label>
-                <input v-model="changePwd.confirm" type="password" class="form-control" id="recipient-name">
+                <input v-model="changePwd.confirm" type="password" class="form-control" id="passwordCheck" autocomplete="new-password">
               </div>
             </form>
           </div>

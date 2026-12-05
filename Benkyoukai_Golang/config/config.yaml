@@ -25,7 +25,12 @@ jwt:
   # Supply real, independent secrets via config.local.yaml or environment variables.
   access_token_secret: ""
   refresh_token_secret: ""
-  access_token_expiry_time: 2h
+  access_token_expiry_time: 24h
   refresh_token_expiry_time: 168h
   issuer: benkyoukai
   audience: benkyoukai
+
+media:
+  images: ../uploads
+  audio: ../kaiwa
+  public_image_url: http://localhost:7777/img/

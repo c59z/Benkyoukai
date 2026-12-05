@@ -17,11 +17,13 @@ import (
 
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type UserService struct{}
 
 var ErrUsernameTaken = errors.New("该用户已存在")
+var ErrInvalidCredentials = errors.New("用户名或密码错误")
 
 func (u *UserService) Register(ctx context.Context, req request.Register) error {
 	passwordHash, err := hash.BcryptHash(req.Password)
@@ -71,20 +73,28 @@ func (u *UserService) Logout(ctx context.Context, claims *jwt.AccessClaims) erro
 }
 
 func (u *UserService) Login(ctx context.Context, req request.Login) (string, error) {
-	var user model.SysUser
-	err := server.Instance().DB.WithContext(ctx).
-		Where("username = ?", req.Username).
-		Take(&user).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return "", errors.New("用户名或密码错误")
-	}
-	if err != nil {
-		return "", err
-	}
-	if !hash.BcryptCheck(req.Password, user.Password) {
-		return "", errors.New("用户名或密码错误")
-	}
-	// 签发token
+	s := server.Instance()
+	var token string
+	err := s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var user model.SysUser
+		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("username = ?", req.Username).Take(&user).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrInvalidCredentials
+		}
+		if err != nil {
+			return err
+		}
+		if !hash.BcryptCheck(req.Password, user.Password) {
+			return ErrInvalidCredentials
+		}
+		token, err = createSession(ctx, user)
+		return err
+	})
+	return token, err
+}
+
+func createSession(ctx context.Context, user model.SysUser) (string, error) {
 	s := server.Instance()
 	var nonce [16]byte
 	if _, err := rand.Read(nonce[:]); err != nil {

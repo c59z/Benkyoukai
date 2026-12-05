@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strconv"
 
+	"benkyou_go/internal/dto/request"
 	"benkyou_go/internal/middleware"
 	"benkyou_go/internal/service"
 	"benkyou_go/pkg/response"
@@ -14,6 +15,35 @@ import (
 
 type AccountApi struct {
 	accountService service.AccountService
+}
+
+func (a AccountApi) ChangePassword(c *gin.Context) {
+	var req request.ChangePassword
+	if c.ShouldBindJSON(&req) != nil {
+		response.FailWithCode(400, "修改密码失败", c)
+		return
+	}
+	reply(c, "修改密码成功,请重新登录", nil,
+		a.accountService.ChangePassword(c.Request.Context(), currentUserID(c), req))
+}
+
+func (a AccountApi) Update(c *gin.Context) {
+	var req request.UpdateUserInfo
+	if c.ShouldBindJSON(&req) != nil {
+		response.FailWithCode(400, "修改失败", c)
+		return
+	}
+	reply(c, "修改成功", nil, a.accountService.Update(c.Request.Context(), currentUserID(c), req))
+}
+
+func (a AccountApi) UploadAvatar(c *gin.Context) { upload(c, true) }
+
+func (a AccountApi) DeleteAvatar(c *gin.Context) {
+	reply(c, "删除成功!", nil, (service.MediaService{}).Delete(currentUserID(c), c.Param("url"), true))
+}
+
+func (a AccountApi) SaveAvatar(c *gin.Context) {
+	reply(c, "更换头像成功!", nil, a.accountService.SaveAvatar(c.Request.Context(), currentUserID(c), c.Param("url")))
 }
 
 func (a AccountApi) GetUserInfo(c *gin.Context) {

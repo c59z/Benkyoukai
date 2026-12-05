@@ -16,8 +16,14 @@ services:
       MYSQL_PORT: "3306"
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-benkyoukai_dev}
       REDIS_ADDRESS: redis:6379
+      BENKYOUKAI_IMAGES: /media/img
+      BENKYOUKAI_AUDIO: /media/audio
+    ports:
+      - "127.0.0.1:7777:7777"
     volumes:
       - ./Benkyoukai_Golang/config/config.local.yaml:/app/config/config.local.yaml:ro
+      - ./uploads:/media/img
+      - ./kaiwa:/media/audio:ro
     depends_on:
       mysql: {condition: service_healthy}
       redis: {condition: service_healthy}

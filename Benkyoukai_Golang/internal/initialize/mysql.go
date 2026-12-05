@@ -19,8 +19,8 @@ func InitMysql(cfg config.MySQL) *gorm.DB {
 		log.Fatalf("Failed to connect to MySQL: %v", err)
 	}
 	log.Print("MySQL connected")
-	if err := db.AutoMigrate(&model.SysUser{}); err != nil {
-		log.Fatalf("Failed to migrate sys_user: %v", err)
+	if err := db.AutoMigrate(&model.SysUser{}, &model.NotificationArticle{}); err != nil {
+		log.Fatalf("Failed to migrate database: %v", err)
 	}
 	return db
 }

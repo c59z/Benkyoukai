@@ -4,7 +4,7 @@
 
 启动 Docker Desktop 后，在项目根目录双击 `start.cmd`。脚本使用根目录的 `compose.yaml` 和 `Dockerfile`，在现有 `benkyoukai-dev` 中启动 Vue、Go、MySQL 和 Redis。浏览器访问 http://localhost:5173/ ，可以通过 `/api/healthz` 验证前端到 Go 的连接。双击 `stop.cmd` 停止四个服务，数据保存在原有卷中。
 
-构建默认通过 Clash 的 `http://host.docker.internal:7897` 下载依赖；端口变化时可在 PowerShell 设置 `$env:BENKYOUKAI_BUILD_PROXY` 后执行 `.\start.cmd`。Go 服务读取本机的 `Benkyoukai_Golang/config/config.local.yaml`，其中保存本地 JWT 密钥。
+构建默认通过 Clash 的 `http://host.docker.internal:7897` 下载依赖；端口变化时可在 PowerShell 设置 `$env:BENKYOUKAI_BUILD_PROXY` 后执行 `.\start.cmd`。Go 服务读取本机的 `Benkyoukai_Golang/config/config.local.yaml`，其中保存本地 JWT 密钥。后端还在本机开放 7777，以兼容原数据库和页面中的绝对图片、音频地址。
 
 
 

@@ -11,6 +11,29 @@ import (
 
 const claimsKey = "benkyoukai.jwt.claims"
 
+func AnonymousOnly(manager *jwt.Manager, hasSession func(context.Context, *jwt.AccessClaims) (bool, error)) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token := accessToken(c)
+		if token != "" {
+			claims, err := manager.ParseAccessToken(token)
+			if err == nil {
+				active, err := hasSession(c.Request.Context(), claims)
+				if err != nil {
+					response.FailWithMessage("登录状态检查失败", c)
+					c.Abort()
+					return
+				}
+				if active {
+					response.NoPermission(c)
+					c.Abort()
+					return
+				}
+			}
+		}
+		c.Next()
+	}
+}
+
 func JWTAuth(manager *jwt.Manager, hasSession func(context.Context, *jwt.AccessClaims) (bool, error)) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token := accessToken(c)

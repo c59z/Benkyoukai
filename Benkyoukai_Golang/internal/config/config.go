@@ -18,6 +18,13 @@ type Config struct {
 	MySQL  MySQL  `yaml:"mysql"`
 	Redis  Redis  `yaml:"redis"`
 	JWT    JWT    `yaml:"jwt"`
+	Media  Media  `yaml:"media"`
+}
+
+type Media struct {
+	Images string `yaml:"images"`
+	Audio  string `yaml:"audio"`
+	URL    string `yaml:"public_image_url"`
 }
 
 type System struct {
@@ -94,6 +101,9 @@ func (c *Config) applyEnv() error {
 	for key, field := range map[string]*string{
 		"BENKYOUKAI_HOST":               &c.System.Host,
 		"MYSQL_HOST":                    &c.MySQL.Host,
+		"BENKYOUKAI_IMAGES":             &c.Media.Images,
+		"BENKYOUKAI_AUDIO":              &c.Media.Audio,
+		"BENKYOUKAI_IMAGE_URL":          &c.Media.URL,
 		"REDIS_ADDRESS":                 &c.Redis.Address,
 		"MYSQL_PASSWORD":                &c.MySQL.Password,
 		"REDIS_PASSWORD":                &c.Redis.Password,

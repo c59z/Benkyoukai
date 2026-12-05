@@ -40,7 +40,7 @@ func (u *UserApi) Register(c *gin.Context) {
 func (u *UserApi) Login(c *gin.Context) {
 	var req request.Login
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.FailWithCode(400, "注册请求格式错误", c)
+		response.FailWithCode(400, "登录请求格式错误", c)
 		return
 	}
 	if msg := req.ValidationMessage(); msg != "" {
@@ -49,10 +49,18 @@ func (u *UserApi) Login(c *gin.Context) {
 	}
 	token, err := u.userService.Login(c.Request.Context(), req)
 	if err != nil {
+		if errors.Is(err, service.ErrInvalidCredentials) {
+			response.FailWithCode(400, err.Error(), c)
+			return
+		}
 		response.FailWithCode(400, "登录失败", c)
 		return
 	}
 	response.Result(response.Success, gin.H{"token": token}, "登录成功", c)
+}
+
+func (u *UserApi) Test(c *gin.Context) {
+	response.OKWithMessage("只有登录了才能看见", c)
 }
 
 func (u *UserApi) Logout(c *gin.Context) {
