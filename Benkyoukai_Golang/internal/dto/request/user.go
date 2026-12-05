@@ -8,6 +8,11 @@ type Register struct {
 	Confirm  string `json:"confirm"`
 }
 
+type Login struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
 func (r Register) ValidationMessage() string {
 	switch {
 	case r.Username == "":
@@ -30,4 +35,16 @@ func (r Register) ValidationMessage() string {
 	default:
 		return ""
 	}
+}
+
+func (r Login) ValidationMessage() string {
+	switch {
+	case r.Username == "":
+		return "请输入用户名"
+	case utf8.RuneCountInString(r.Username) > 20:
+		return "用户名不能超过20个字符"
+	case r.Password == "":
+		return "请输入密码"
+	}
+	return ""
 }

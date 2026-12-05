@@ -25,6 +25,7 @@ func ConnectMySQL(ctx context.Context, cfg config.MySQL) (*gorm.DB, error) {
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
 		Logger:               logger.Default.LogMode(cfg.LogLevel()),
 		DisableAutomaticPing: true,
+		TranslateError:       true,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("open MySQL: %w", err)

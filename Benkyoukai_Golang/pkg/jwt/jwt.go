@@ -46,6 +46,10 @@ func New(options Options) (*Manager, error) {
 	}, nil
 }
 
+func (j *Manager) AccessTTL() time.Duration {
+	return j.accessTTL
+}
+
 func (j *Manager) CreateAccessClaims(base BaseClaims) (AccessClaims, error) {
 	registered, err := j.registeredClaims(base.UserID, j.accessTTL)
 	return AccessClaims{BaseClaims: base, TokenType: "access", RegisteredClaims: registered}, err

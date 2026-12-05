@@ -13,7 +13,7 @@ const TableNameSysUser = "sys_user"
 // SysUser mapped from table <sys_user>
 type SysUser struct {
 	ID         int64      `gorm:"column:id;type:bigint;primaryKey;autoIncrement:true;uniqueIndex:sys_user_id_uindex,priority:1" json:"id"`
-	Username   string     `gorm:"column:username;type:varchar(20);not null" json:"username"`
+	Username   string     `gorm:"column:username;type:varchar(20);uniqueIndex:sys_user_name_uindex;not null" json:"username"`
 	Nickname   *string    `gorm:"column:nickname;type:varchar(255)" json:"nickname"`
 	Password   string     `gorm:"column:password;type:varchar(1024);not null" json:"-"`
 	Birthday   *time.Time `gorm:"column:birthday;type:date" json:"birthday"`

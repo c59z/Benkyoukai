@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"strings"
 
 	"benkyou_go/pkg/jwt"
@@ -10,9 +11,7 @@ import (
 
 const claimsKey = "benkyoukai.jwt.claims"
 
-// JWTAuth validates access tokens only. Session revocation and authorization
-// belong to the future authentication service rather than this token helper.
-func JWTAuth(manager *jwt.Manager) gin.HandlerFunc {
+func JWTAuth(manager *jwt.Manager, hasSession func(context.Context, *jwt.AccessClaims) (bool, error)) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token := accessToken(c)
 		if token == "" {
@@ -22,6 +21,17 @@ func JWTAuth(manager *jwt.Manager) gin.HandlerFunc {
 		}
 		claims, err := manager.ParseAccessToken(token)
 		if err != nil {
+			response.NoAuth(c)
+			c.Abort()
+			return
+		}
+		active, err := hasSession(c.Request.Context(), claims)
+		if err != nil {
+			response.FailWithMessage("登录状态检查失败", c)
+			c.Abort()
+			return
+		}
+		if !active {
 			response.NoAuth(c)
 			c.Abort()
 			return

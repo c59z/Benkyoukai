@@ -5,6 +5,7 @@ import (
 
 	"benkyou_go/internal/handler"
 	"benkyou_go/internal/middleware"
+	"benkyou_go/internal/service"
 	"benkyou_go/pkg/jwt"
 
 	"github.com/gin-gonic/gin"
@@ -25,10 +26,11 @@ func New(mode string, tokens *jwt.Manager) (*Router, error) {
 	}
 	public := engine.Group("")
 	public.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
-	protected := engine.Group("", middleware.JWTAuth(tokens))
+	protected := engine.Group("", middleware.JWTAuth(tokens, service.HasUserSession))
 
 	r := &Router{Engine: engine, Public: public, Protected: protected}
 	r.registerUserRoutes(&handler.UserApi{})
+	r.registerAccountRoutes(&handler.AccountApi{})
 
 	return r, nil
 }

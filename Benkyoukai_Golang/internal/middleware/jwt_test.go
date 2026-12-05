@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -32,7 +33,10 @@ func TestJWTAuth(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine := gin.New()
-	engine.GET("/private", JWTAuth(manager), func(c *gin.Context) {
+	active := true
+	engine.GET("/private", JWTAuth(manager, func(_ context.Context, claims *jwt.AccessClaims) (bool, error) {
+		return active && claims.UserID == 42, nil
+	}), func(c *gin.Context) {
 		claims, ok := GetClaims(c)
 		if !ok || claims.UserID != 42 || claims.RoleID != role.NormalID {
 			t.Error("middleware did not store valid claims")
@@ -49,8 +53,10 @@ func TestJWTAuth(t *testing.T) {
 		{"missing", "token", "", response.NeedLogin},
 		{"invalid", "token", "invalid", response.NeedLogin},
 		{"refresh", "token", refresh, response.NeedLogin},
+		{"logged out", "token", access, response.NeedLogin},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			active = tc.name != "logged out"
 			req := httptest.NewRequest(http.MethodGet, "/private", nil)
 			req.Header.Set(tc.header, tc.value)
 			out := httptest.NewRecorder()
